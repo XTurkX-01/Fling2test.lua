@@ -1,5 +1,5 @@
 -- ============================================================================
--- Life Together — Mobile Fling Menu v2.4
+-- Life Together — Mobile Fling Menu v2.5
 -- Target: Arceus X Executor
 -- ============================================================================
 
@@ -111,7 +111,7 @@ end
 -- ============================================================================
 
 local function addError(source, message)
-    if type(message) ~= "string" then
+    if type(message) \~= "string" then
         message = tostring(message)
     end
     table.insert(State.Errors, 1, {
@@ -363,7 +363,7 @@ RunService.RenderStepped:Connect(function()
             local hrp = getHRP(char)
             if hrp then
                 local obj = State.ESPObjects[plr]
-                if obj and obj.HRP ~= hrp then
+                if obj and obj.HRP \~= hrp then
                     destroyESPFor(plr)
                     obj = nil
                 end
@@ -430,12 +430,12 @@ local function startLoopFling()
             end
             task.wait(0.1)
         end
+        State.LoopThread = nil
     end)
 end
 
 local function stopLoopFling()
     Config.LoopFling = false
-    State.LoopThread = nil
     local target = Config.Target
     if target then
         task.spawn(function()
@@ -515,7 +515,7 @@ local function handleClickFling(pos)
     local model = hit:FindFirstAncestorOfClass("Model")
     if not model then return end
     local plr = Players:GetPlayerFromCharacter(model)
-    if plr and plr ~= LP then
+    if plr and plr \~= LP then
         flingChar(model, Config.FlingPower)
     end
 end
@@ -573,7 +573,7 @@ RunService.Heartbeat:Connect(function()
             State.SpinApplied = false
             State.NoclipApplied = false
         end
-        if State.SpinVehicle ~= State.Vehicle then
+        if State.SpinVehicle \~= State.Vehicle then
             if State.SpinVehicle then
                 stopVehicleSpin(State.SpinVehicle)
                 setVehicleNoclip(State.SpinVehicle, false)
@@ -583,7 +583,7 @@ RunService.Heartbeat:Connect(function()
             State.NoclipApplied = false
         end
         if not State.Vehicle then return end
-        if Config.VehicleSpin ~= State.SpinApplied then
+        if Config.VehicleSpin \~= State.SpinApplied then
             if Config.VehicleSpin then
                 applyVehicleSpin(State.Vehicle, Config.VehicleSpinStrength)
             else
@@ -605,7 +605,7 @@ RunService.Heartbeat:Connect(function()
                 end
             end
         end
-        if Config.VehicleNoclip ~= State.NoclipApplied then
+        if Config.VehicleNoclip \~= State.NoclipApplied then
             setVehicleNoclip(State.Vehicle, Config.VehicleNoclip)
             State.NoclipApplied = Config.VehicleNoclip
         end
@@ -677,6 +677,7 @@ Players.PlayerRemoving:Connect(function(plr)
     end
     State.OriginalPositions[plr] = nil
     State.FlingCooldowns[plr] = nil
+    destroyESPFor(plr)
     task.wait(0.5)
     pcall(refreshTargetList)
 end)
@@ -832,7 +833,7 @@ local function buildHomeTab(parent)
     local desc = new("TextLabel", {
         Size = UDim2.new(1, 0, 0, 110),
         BackgroundColor3 = Color3.fromRGB(30, 30, 42),
-        Text = "Fling Menu v2.4 — Life Together\nArceus X Mobile Executor\n\n• Tabs scroll horizontally\n• Touch-friendly targets\n• Errors appear in Errors tab\n• Auto-scales to your screen",
+        Text = "Fling Menu v2.5 — Life Together\nArceus X Mobile Executor\n\n• Tabs scroll horizontally\n• Touch-friendly targets\n• Errors appear in Errors tab\n• Auto-scales to your screen",
         TextColor3 = Color3.fromRGB(200, 200, 220),
         TextSize = 13,
         Font = Enum.Font.Gotham,
@@ -1397,5 +1398,5 @@ if not bootOk then
     addError("Boot", bootErr)
     warn("[Fling Menu] Boot error: " .. tostring(bootErr))
 else
-    print("[Fling Menu v2.4] Loaded — Life Together / Arceus X")
+    print("[Fling Menu v2.5] Loaded — Life Together / Arceus X")
 end
