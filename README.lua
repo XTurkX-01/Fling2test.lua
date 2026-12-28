@@ -1,5 +1,6 @@
--- FlingMenu v5.0 | LocalScript in StarterPlayerScripts (Executor + Mobile)
--- Toggle: tap the round "F" bubble (mobile) or press RightShift (PC) -- see the "Toggle: RightShift" line below
+-- FlingMenu v5.1 | LocalScript in StarterPlayerScripts (Executor + Mobile)
+-- Toggle: tap the round "F" bubble (always works, touch or mouse)
+-- PC fallback toggle: RightShift (no-op on touch-only devices, harmless)
 
 local ok, err = pcall(function()
     local Players          = game:GetService("Players")
@@ -87,7 +88,6 @@ local ok, err = pcall(function()
     local C_PANEL   = Color3.fromRGB(26, 26, 38)
     local C_PANEL2  = Color3.fromRGB(33, 33, 47)
     local C_ACCENT  = Color3.fromRGB(88, 135, 255)
-    local C_ACCENT2 = Color3.fromRGB(255, 170, 60)
     local C_ON      = Color3.fromRGB(70, 190, 110)
     local C_OFF     = Color3.fromRGB(65, 65, 82)
     local C_DANGER  = Color3.fromRGB(210, 70, 70)
@@ -511,8 +511,10 @@ local ok, err = pcall(function()
                     if UserInputService:IsKeyDown(Enum.KeyCode.A) then k -= Vector3.xAxis end
                     if UserInputService:IsKeyDown(Enum.KeyCode.Space) then k += Vector3.yAxis end
                     if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then k -= Vector3.yAxis end
-                    inp = Vector3.new(math.clamp(inp.X + k.X, -1, 1),
-                        math.clamp(inp.Y + k.Y, -1, 1), math.clamp(inp.Z + k.Z, -1, 1))
+                    -- panel buttons (set directly) take priority over any held keys
+                    if k.Magnitude > 0 then
+                        inp = Vector3.new(math.clamp(k.X, -1, 1), math.clamp(k.Y, -1, 1), math.clamp(k.Z, -1, 1))
+                    end
                 end
                 local cam = Workspace.CurrentCamera
                 local dir = Vector3.zero
@@ -781,7 +783,7 @@ local ok, err = pcall(function()
     makeDraggable(titleBar, main, nil)
     makeDraggable(bubble, bubble, function() showMenu(true) end)
 
-    -- Toggle: RightShift
+    -- Toggle: RightShift (PC fallback; your device is touch-only, use the bubble)
     bind(UserInputService.InputBegan, function(input, processed)
         if processed then return end
         if input.KeyCode == Enum.KeyCode.RightShift then showMenu(not main.Visible) end
@@ -854,12 +856,12 @@ local ok, err = pcall(function()
 
     -- Home
     infoLabel(tabs.Home,
-        "Fling Menu v5.0\nESP renderer: " .. (drawingOk and "Drawing" or "Billboard fallback") .. "\n\n" ..
+        "Fling Menu v5.1\nESP renderer: " .. (drawingOk and "Drawing" or "Billboard fallback") .. "\n\n" ..
         "Walk: players touching you get launched, your movement is untouched.\n" ..
         "Click: tap a player, you snap onto them, fling, then return.\n" ..
         "Target: pick a player for Loop Fling and ESP highlight.\n" ..
         "Vehicle: fling / spin / noclip / fly any vehicle you sat in.\n" ..
-        "Close with X, reopen with the F bubble (RightShift on PC). Both can be dragged.")
+        "Close with X, reopen with the F bubble. Both can be dragged.")
 
     -- Walk
     makeToggle(tabs.Walk, "WalkFling", Config.WalkFling, function(v)
@@ -947,7 +949,7 @@ local ok, err = pcall(function()
     end)
     makeSlider(tabs.Vehicle, "Fly Speed", 10, 200, Config.VehicleFlySpeed,
         function(v) Config.VehicleFlySpeed = v end)
-    infoLabel(tabs.Vehicle, "Sit in a vehicle once: fling/spin/noclip keep applying to it even after you get out, until you toggle them off.\nFly: enable it, sit in a seat, use the arrow panel on the right (WASD / Space / Shift on PC).")
+    infoLabel(tabs.Vehicle, "Sit in a vehicle once: fling/spin/noclip keep applying to it even after you get out, until you toggle them off.\nFly: enable it, sit in a seat, use the arrow panel on the right.")
 
     -- ESP
     makeToggle(tabs.ESP, "ESP Enabled", Config.ESPEnabled, function(v)
@@ -1107,7 +1109,7 @@ local ok, err = pcall(function()
     end
     screen.Destroying:Connect(cleanup)
 
-    print("[Fling Menu v5.0] Loaded (" .. (drawingOk and "Drawing" or "Billboard") .. " ESP)")
+    print("[Fling Menu v5.1] Loaded (" .. (drawingOk and "Drawing" or "Billboard") .. " ESP)")
 end)
 
 if not ok then
